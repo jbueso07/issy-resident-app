@@ -5,7 +5,7 @@
 // TODO build: subir brillo al abrir el pase (expo-brightness es nativo; va con la build nueva).
 
 import { useEffect, useRef, useState } from 'react';
-import { View, Text, StyleSheet, Modal, ScrollView, Alert, Platform } from 'react-native';
+import { View, Text, StyleSheet, Modal, ScrollView, Alert, Platform, Dimensions } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import QRCode from 'react-native-qrcode-svg';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -29,10 +29,31 @@ import {
   WEEK_ORDER,
   TYPE_COLORS,
 } from '../utils/receivedQR';
+import { useChristmasSeason } from '../utils/season';
+import { SnowStrip, Ornaments, Sparkles, PASS_ORNAMENT_COLORS as X } from './christmas/PassDecor';
 
 // TODO build: guardado directo en Fotos con expo-media-library, probado en la build nueva.
 
 const QR_SIZE = 220;
+
+// ── Navidad (1-dic a 6-ene): solo decoración; sale también en "Guardar imagen" ──
+// Nada toca la caja blanca del QR: la nieve va en el borde del encabezado y arriba de los recuadros.
+const XCARD_W = Dimensions.get('window').width - scale(spacing.lg) * 2;
+const XBODY_W = XCARD_W - scale(spacing.lg) * 2;
+const XMAS_ORNAMENTS = [
+  { x: XCARD_W * 0.52, length: 12, r: 5.5, color: X.red },
+  { x: XCARD_W * 0.585, length: 22, r: 5, color: '#F7FAFA' },
+  { x: XCARD_W * 0.65, length: 8, r: 5.5, color: '#1C2E35' },
+];
+const XMAS_HEADER = {
+  flakes: [[70, 10, 4.5], [104, 24, 4], [24, 26, 3.5]],
+  dots: [[88, 8, 1.6], [50, 18, 1.4]],
+};
+const XMAS_FOOTER = {
+  flakes: [[22, 22, 4.5], [XCARD_W - 30, 14, 4.5], [XCARD_W - 70, 30, 4]],
+  dots: [[44, 30, 1.6], [XCARD_W - 50, 26, 1.6], [70, 12, 1.4]],
+};
+
 const STATUS_COLORS = { active: colors.lime, scheduled: colors.amber, used: colors.textSecondary, expired: colors.textMuted };
 
 function PassContent({ qr, onClose, userLocations }) {
@@ -42,6 +63,7 @@ function PassContent({ qr, onClose, userLocations }) {
   const { t, language } = useTranslation();
   const insets = useSafeAreaInsets();
   const cardRef = useRef(null);
+  const christmas = useChristmasSeason();
   const [now, setNow] = useState(new Date());
   const [copied, setCopied] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -112,7 +134,16 @@ function PassContent({ qr, onClose, userLocations }) {
       <ScrollView contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + scale(spacing.xl) }]}>
         {/* Todo lo de esta tarjeta sale en "Guardar imagen" */}
         <View ref={cardRef} collapsable={false} style={styles.card}>
+          {christmas && (
+            <Sparkles width={XCARD_W} height={40} flakes={XMAS_FOOTER.flakes} dots={XMAS_FOOTER.dots} color={neu.teal} style={styles.xmasFooter} />
+          )}
           <LinearGradient colors={gradients.brand} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.header}>
+            {christmas && (
+              <>
+                <Ornaments width={XCARD_W} height={44} items={XMAS_ORNAMENTS} />
+                <Sparkles width={120} height={34} flakes={XMAS_HEADER.flakes} dots={XMAS_HEADER.dots} color="#FFFFFF" style={styles.xmasHeader} />
+              </>
+            )}
             <View style={styles.headerTop}>
               <Text allowFontScaling={false} style={[styles.headerTitle, font(600)]}>
                 {t('home2.receivedQR.title', 'Acceso de visita')}
@@ -134,6 +165,7 @@ function PassContent({ qr, onClose, userLocations }) {
           </LinearGradient>
 
           <View style={styles.body}>
+            {christmas && <SnowStrip width={XCARD_W} />}
             <Text allowFontScaling={false} style={[styles.label, font(400)]}>
               {t('home2.receivedQR.registeredAs', 'Registrado como')}
             </Text>
@@ -187,6 +219,8 @@ function PassContent({ qr, onClose, userLocations }) {
               </Text>
             </View>
 
+            <View style={christmas && styles.xmasBoxes}>
+            {christmas && <SnowStrip width={XBODY_W} />}
             <View style={styles.boxes}>
               {boxes.map((box) => (
                 <View key={box.key} style={styles.box}>
@@ -198,6 +232,7 @@ function PassContent({ qr, onClose, userLocations }) {
                   </Text>
                 </View>
               ))}
+            </View>
             </View>
 
             {showDays && (
@@ -301,6 +336,18 @@ const styles = StyleSheet.create({
     borderRadius: scale(radius.xl),
     overflow: 'hidden',
     backgroundColor: neu.raised,
+  },
+  xmasFooter: {
+    bottom: 0,
+    left: 0,
+  },
+  // Navidad: aire para la nieve que se apoya arriba de los recuadros
+  xmasBoxes: {
+    marginTop: 6,
+  },
+  xmasHeader: {
+    right: 0,
+    bottom: 2,
   },
   header: {
     padding: scale(spacing.lg),

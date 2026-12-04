@@ -8,11 +8,15 @@
 // - Con "reducir movimiento": el logo completo aparece de una vez, sin movimiento.
 // - Si la app se va al fondo a medio camino, se salta al final. Esta pantalla solo existe al abrir
 //   la app desde cerrada; al volver del fondo no se repite.
+// - Navidad (1-dic a 6-ene, src/utils/season.js): mismo logo y mismas reglas, más esferas que bajan
+//   colgando y nieve; dura ≈ 2 s. Fuera de fechas, la animación de siempre.
 
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'expo-router';
 import { View, Image, StyleSheet, Animated, Easing, AccessibilityInfo, AppState } from 'react-native';
 import { useAuth } from '../src/context/AuthContext';
+import { useChristmasSeason } from '../src/utils/season';
+import { IntroSnow, IntroOrnaments, INTRO_ORNAMENTS, ornamentStart } from '../src/components/christmas/IntroDecor';
 
 // Mismo fondo que la pantalla de carga nativa (app.json → splash.backgroundColor): el paso del
 // splash del binario a esta pantalla no cambia de color.
@@ -43,11 +47,19 @@ const DOT_POP = 380;
 const HOLD = 210;
 const REDUCED_HOLD = 450;
 
+// Navidad (ms): total ≈ 2000
+const X_ORN_STAGGER = 70;
+const X_ORN_DROP = 650;
+const X_ARC_DELAY = 300;
+const X_DOT_DELAY = 900;
+const X_TOTAL = 2000;
+
 export default function Index() {
   const { user, loading } = useAuth();
   const router = useRouter();
   const [animationDone, setAnimationDone] = useState(false);
   const [reduceMotion, setReduceMotion] = useState(null); // null = todavía no se sabe
+  const christmas = useChristmasSeason();
 
   // Las letras se ven desde el primer cuadro (mismo fondo que el splash nativo): el splash del
   // binario se desvanece directo sobre ellas, sin un cuadro vacío en medio.
@@ -55,6 +67,10 @@ export default function Index() {
   const arcY = useRef(new Animated.Value(-48)).current;
   const dotOpacity = useRef(new Animated.Value(0)).current;
   const dotScale = useRef(new Animated.Value(0.2)).current;
+  // Navidad: esferas (arriba, fuera de pantalla) y nieve
+  const ornY = useRef(INTRO_ORNAMENTS.map((_, i) => new Animated.Value(ornamentStart(i)))).current;
+  const snowOpacity = useRef(new Animated.Value(0)).current;
+  const snowY = useRef(new Animated.Value(-12)).current;
   const animationRef = useRef(null);
   const finishedRef = useRef(false);
 
@@ -64,7 +80,40 @@ export default function Index() {
     arcY.setValue(0);
     dotOpacity.setValue(1);
     dotScale.setValue(1);
+    ornY.forEach((v) => v.setValue(0));
+    snowOpacity.setValue(1);
+    snowY.setValue(0);
   };
+
+  // Arco que baja y punto con rebote (iguales a la animación de siempre), con sus retrasos
+  const logoAnimation = (arcDelay, dotDelay) => Animated.parallel([
+    Animated.sequence([
+      Animated.delay(arcDelay),
+      Animated.parallel([
+        Animated.timing(arcOpacity, { toValue: 1, duration: 180, useNativeDriver: true }),
+        // Baja, pasa un poquito y se asienta
+        Animated.timing(arcY, {
+          toValue: 0,
+          duration: ARC_DROP,
+          easing: Easing.out(Easing.back(1.6)),
+          useNativeDriver: true,
+        }),
+      ]),
+    ]),
+    Animated.sequence([
+      Animated.delay(dotDelay),
+      Animated.parallel([
+        Animated.timing(dotOpacity, { toValue: 1, duration: 120, useNativeDriver: true }),
+        // Rebote corto: crece de más y regresa a su tamaño
+        Animated.timing(dotScale, {
+          toValue: 1,
+          duration: DOT_POP,
+          easing: Easing.out(Easing.back(3)),
+          useNativeDriver: true,
+        }),
+      ]),
+    ]),
+  ]);
 
   const finish = () => {
     if (finishedRef.current) return;
@@ -90,38 +139,25 @@ export default function Index() {
       // Sin movimiento: el logo completo aparece de una vez
       settle();
       animation = Animated.delay(REDUCED_HOLD);
-    } else {
-      animation = Animated.sequence([
-        Animated.parallel([
-          Animated.sequence([
-            Animated.delay(ARC_DELAY),
-            Animated.parallel([
-              Animated.timing(arcOpacity, { toValue: 1, duration: 180, useNativeDriver: true }),
-              // Baja, pasa un poquito y se asienta
-              Animated.timing(arcY, {
-                toValue: 0,
-                duration: ARC_DROP,
-                easing: Easing.out(Easing.back(1.6)),
-                useNativeDriver: true,
-              }),
-            ]),
-          ]),
-          Animated.sequence([
-            Animated.delay(DOT_DELAY),
-            Animated.parallel([
-              Animated.timing(dotOpacity, { toValue: 1, duration: 120, useNativeDriver: true }),
-              // Rebote corto: crece de más y regresa a su tamaño
-              Animated.timing(dotScale, {
-                toValue: 1,
-                duration: DOT_POP,
-                easing: Easing.out(Easing.back(3)),
-                useNativeDriver: true,
-              }),
-            ]),
-          ]),
-        ]),
-        Animated.delay(HOLD),
+    } else if (christmas) {
+      // Esferas que bajan una tras otra, nieve que aparece y baja despacio todo el tiempo, y el logo
+      animation = Animated.parallel([
+        Animated.stagger(
+          X_ORN_STAGGER,
+          ornY.map((v) => Animated.timing(v, {
+            toValue: 0,
+            duration: X_ORN_DROP,
+            easing: Easing.out(Easing.back(1.4)),
+            useNativeDriver: true,
+          })),
+        ),
+        Animated.timing(snowOpacity, { toValue: 1, duration: 500, useNativeDriver: true }),
+        Animated.timing(snowY, { toValue: 0, duration: X_TOTAL, easing: Easing.linear, useNativeDriver: true }),
+        logoAnimation(X_ARC_DELAY, X_DOT_DELAY),
+        Animated.delay(X_TOTAL),
       ]);
+    } else {
+      animation = Animated.sequence([logoAnimation(ARC_DELAY, DOT_DELAY), Animated.delay(HOLD)]);
     }
     animationRef.current = animation;
     animation.start(() => finish());
@@ -148,6 +184,12 @@ export default function Index() {
 
   return (
     <View style={styles.container}>
+      {christmas && (
+        <>
+          <IntroSnow opacity={snowOpacity} translateY={snowY} />
+          <IntroOrnaments offsets={ornY} />
+        </>
+      )}
       <View
         style={styles.logo}
         accessible

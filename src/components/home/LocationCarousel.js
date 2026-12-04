@@ -15,6 +15,8 @@ import { UnpaidBadge } from '../UnpaidLocationNotice';
 import PressableScale from './PressableScale';
 import { useHomeFont } from '../../theme/homeFont';
 import { radius, spacing, scale, fs, MAX_FONT_SCALE, neu, neuSurface } from '../../theme/tokens';
+import { useChristmasSeason } from '../../utils/season';
+import HomeCardDecor from '../christmas/HomeCardDecor';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -35,6 +37,10 @@ const WATERMARK_HEIGHT = (WATERMARK_WIDTH * 549) / 720;
 
 // Con más residenciales que esto, los puntos se ocultan y queda solo el chip "X de Y"
 const MAX_DOTS = 7;
+// Navidad: ancho de la ilustración (máximo, separación del nombre y mínimo para dibujarla)
+const XMAS_MAX_WIDTH = CARD_WIDTH * 0.5;
+const XMAS_GAP = scale(10);
+const XMAS_MIN_WIDTH = scale(72);
 // Toques que llegan justo después de deslizar no abren la lista
 const PRESS_AFTER_SCROLL_MS = 300;
 
@@ -77,6 +83,16 @@ export default function LocationCarousel({
   const { t } = useTranslation();
   const font = useHomeFont();
   const listRef = useRef(null);
+  // Temporada navideña (1-dic a 6-ene): casa y árbol en lugar de la marca de agua. Solo estético.
+  const christmas = useChristmasSeason();
+  // Ancho real del nombre de cada residencial: la ilustración usa solo el espacio que queda a su
+  // derecha, así nunca queda detrás del texto (si no cabe, se achica o no se dibuja).
+  const [nameWidths, setNameWidths] = useState({});
+  const handleNameLayout = (id) => (e) => {
+    if (!christmas) return;
+    const w = Math.ceil(Math.max(0, ...e.nativeEvent.lines.map((l) => l.x + l.width)));
+    setNameWidths((prev) => (prev[id] === w ? prev : { ...prev, [id]: w }));
+  };
 
   const cards = useMemo(() => (locations || []).filter((loc) => loc?.location_id), [locations]);
   const total = cards.length;
@@ -148,6 +164,11 @@ export default function LocationCarousel({
   const renderCard = ({ item, index }) => {
     const roleLabel = getRoleLabel(item.role, t);
     const isVisible = index === visibleIndex;
+    // Espacio libre a la derecha del nombre (antes de medirlo, el tamaño de la maqueta)
+    const nameWidth = nameWidths[item.location_id];
+    const xmasWidth = nameWidth == null
+      ? XMAS_MAX_WIDTH
+      : Math.min(XMAS_MAX_WIDTH, CARD_WIDTH - scale(spacing.lg) - nameWidth - XMAS_GAP - scale(spacing.sm));
 
     return (
       // Toda la tarjeta abre la lista; los botones de adentro (QR, cámara, chip) conservan su acción.
@@ -163,14 +184,18 @@ export default function LocationCarousel({
       <View style={[styles.cardShadow, neuSurface.raised]}>
       <View style={styles.card}>
         {/* Va primero: queda detrás de todo; no recibe toques ni la lee el lector de pantalla */}
-        <View
-          style={styles.watermark}
-          pointerEvents="none"
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-        >
-          <Image source={WATERMARK} style={styles.watermarkImage} resizeMode="contain" />
-        </View>
+        {christmas ? (
+          xmasWidth >= XMAS_MIN_WIDTH && <HomeCardDecor style={[styles.xmasDecor, { width: xmasWidth }]} />
+        ) : (
+          <View
+            style={styles.watermark}
+            pointerEvents="none"
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+          >
+            <Image source={WATERMARK} style={styles.watermarkImage} resizeMode="contain" />
+          </View>
+        )}
         <View style={styles.topRow}>
           <View style={styles.photoWrap}>
             {photoUri ? (
@@ -238,7 +263,12 @@ export default function LocationCarousel({
             <Text style={[styles.eyebrow, font(400)]} maxFontSizeMultiplier={MAX_FONT_SCALE} numberOfLines={1}>
               {t('home2.myResidence', 'Mi residencial')}
             </Text>
-            <Text style={[styles.locationName, font(600)]} maxFontSizeMultiplier={MAX_FONT_SCALE} numberOfLines={2}>
+            <Text
+              style={[styles.locationName, font(600)]}
+              maxFontSizeMultiplier={MAX_FONT_SCALE}
+              numberOfLines={2}
+              onTextLayout={handleNameLayout(item.location_id)}
+            >
               {item.name || t('home.myCommunity')}
             </Text>
             {(item.restricted === 'unpaid' || item.restricted === 'non_contributor') && <UnpaidBadge kind={item.restricted} style={{ marginTop: scale(4) }} />}
@@ -292,7 +322,7 @@ export default function LocationCarousel({
         data={cards}
         keyExtractor={(item) => String(item.location_id)}
         renderItem={renderCard}
-        extraData={`${visibleIndex}|${switching}|${photoUri}|${userName}`}
+        extraData={`${visibleIndex}|${switching}|${photoUri}|${userName}|${christmas}|${JSON.stringify(nameWidths)}`}
         horizontal
         showsHorizontalScrollIndicator={false}
         scrollEnabled={hasMany && !switching}
@@ -371,6 +401,13 @@ const styles = StyleSheet.create({
     width: WATERMARK_WIDTH,
     height: WATERMARK_HEIGHT,
     opacity: CARD_WATERMARK_OPACITY,
+  },
+  // Navidad: caja entre el botón QR (arriba) y el chip "X de Y" (abajo), pegada a la derecha.
+  // El dibujo se ajusta dentro ("meet"): si la tarjeta crece o se angosta, se achica solo.
+  xmasDecor: {
+    top: scale(spacing.lg) + scale(52) + scale(4),
+    bottom: scale(spacing.lg) + CHIP_HEIGHT + scale(6),
+    right: scale(spacing.sm),
   },
   watermarkImage: {
     width: '100%',

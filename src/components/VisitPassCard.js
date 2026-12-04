@@ -12,6 +12,8 @@ import { Ionicons } from '@expo/vector-icons';
 import QRCode from 'react-native-qrcode-svg';
 import { useHomeFont } from '../theme/homeFont';
 import { getPassScheduleRows, isDayEdge } from '../utils/receivedQR';
+import { useChristmasSeason } from '../utils/season';
+import { SnowStrip, Ornaments, Sparkles, PASS_ORNAMENT_COLORS as X } from './christmas/PassDecor';
 
 const LOGO = require('../../assets/isologotipo-negro.png');
 // El PNG (8000x4500) trae mucho margen transparente: el dibujo ocupa solo la zona de abajo (fracciones del
@@ -37,6 +39,32 @@ const CARD_PADDING = 16;
 const WELL_PADDING = 10;
 const PANEL_PADDING = 22;
 const QR_SIZE = Math.min(262, CARD_WIDTH - 96);
+const CONTENT_WIDTH = CARD_WIDTH - CARD_PADDING * 2;
+
+// ── Navidad (1-dic a 6-ene): solo decoración, sale también en la imagen que se comparte/guarda ──
+// Esferas colgando del borde de arriba, entre el logo y la pastilla del tipo
+const XMAS_ORNAMENTS = [
+  { x: CARD_WIDTH * 0.31, length: 20, r: 6.5, color: X.teal },
+  { x: CARD_WIDTH * 0.4, length: 30, r: 6, color: X.red },
+  { x: CARD_WIDTH * 0.49, length: 15, r: 6.5, color: X.amber },
+  { x: CARD_WIDTH * 0.585, length: 27, r: 6, color: X.lime },
+];
+const W = CONTENT_WIDTH;
+// Debajo de "residencial · autorizado por", en el espacio antes del QR
+const XMAS_META = {
+  flakes: [[W * 0.05, 24, 4], [W * 0.095, 22, 4.5], [W * 0.31, 20, 4], [W * 0.58, 21, 4.5]],
+  dots: [[W * 0.36, 18, 1.6], [W * 0.55, 23, 1.4], [W * 0.85, 21, 1.5]],
+};
+// Sobre la nieve de los detalles
+const XMAS_DETAILS = {
+  flakes: [[W * 0.2, 8, 4], [W * 0.41, 10, 4.5], [W * 0.46, 4, 4]],
+  dots: [[W * 0.22, 10, 1.4], [W * 0.5, 9, 1.6]],
+};
+// Junto al pie
+const XMAS_FOOTER = {
+  flakes: [[28, 37, 5], [65, 42, 5], [CARD_WIDTH - 85, 42, 4.5], [CARD_WIDTH - 60, 13, 4.5]],
+  dots: [[48, 32, 2], [88, 12, 1.6], [122, 45, 1.6], [CARD_WIDTH - 120, 37, 1.6], [CARD_WIDTH - 108, 8, 1.6]],
+};
 
 const TYPE_ICONS = {
   single: 'flash-outline',
@@ -101,6 +129,7 @@ export default function VisitPassCard({
   language,
 }) {
   const font = useHomeFont();
+  const christmas = useChristmasSeason();
   const locale = LOCALES[language] || 'es-HN';
   const type = qr.qr_type;
 
@@ -159,6 +188,19 @@ export default function VisitPassCard({
 
   return (
     <View ref={cardRef} collapsable={false} style={styles.card}>
+      {christmas && (
+        <>
+          <Ornaments width={CARD_WIDTH} height={64} items={XMAS_ORNAMENTS} />
+          <Sparkles
+            width={CARD_WIDTH}
+            height={50}
+            flakes={XMAS_FOOTER.flakes}
+            dots={XMAS_FOOTER.dots}
+            color={C.accent}
+            style={styles.xmasFooter}
+          />
+        </>
+      )}
       {/* 1. Logo + tipo del pase */}
       <View style={styles.topRow}>
         <View style={{ width: LOGO_WIDTH, height: LOGO_HEIGHT, overflow: 'hidden' }}>
@@ -187,13 +229,18 @@ export default function VisitPassCard({
 
       {/* 3. Residencial · autorizado por */}
       <View style={styles.metaRow}>
+        {christmas && (
+          <Sparkles width={W} height={30} flakes={XMAS_META.flakes} dots={XMAS_META.dots} color={C.accent} style={styles.xmasMeta} />
+        )}
         <Txt style={[styles.community, font(500)]} numberOfLines={2}>{communityName}</Txt>
         <Txt style={[styles.authorized, font(400)]} numberOfLines={2}>
           {t('visits.authorizedBy')} <Txt style={[styles.authorizedName, font(600)]}>{hostName}</Txt>
         </Txt>
       </View>
 
-      {/* 4. Pozo hundido con el QR */}
+      {/* 4. Pozo hundido con el QR. La nieve se apoya en el borde del pozo y termina antes del blanco */}
+      <View>
+      {christmas && <SnowStrip width={W} />}
       <Surface kind="sunken" radius={30} style={styles.well}>
         <View style={styles.qrPanel}>
           <QRCode
@@ -215,9 +262,17 @@ export default function VisitPassCard({
           <Txt style={[styles.manualHint, font(400)]}>{t('visits.pass.manualHint')}</Txt>
         </View>
       </Surface>
+      </View>
 
       {/* 5. Detalles en lista */}
       {rows.length > 0 && (
+        <View style={styles.detailsWrap}>
+        {christmas && (
+          <>
+            <Sparkles width={W} height={14} flakes={XMAS_DETAILS.flakes} dots={XMAS_DETAILS.dots} color={C.accent} style={styles.xmasDetails} />
+            <SnowStrip width={W} />
+          </>
+        )}
         <Surface kind="raised" radius={24} style={styles.details}>
           {rows.map((row, index) => (
             <View key={row.key} style={[styles.detailRow, index > 0 && styles.detailSeparator]}>
@@ -231,6 +286,7 @@ export default function VisitPassCard({
             </View>
           ))}
         </Surface>
+        </View>
       )}
 
       {/* 6. Pie */}
@@ -322,8 +378,10 @@ const styles = StyleSheet.create({
     marginTop: 4,
     textAlign: 'center',
   },
-  details: {
+  detailsWrap: {
     marginTop: 16,
+  },
+  details: {
     paddingVertical: 4,
     paddingHorizontal: 14,
   },
@@ -356,6 +414,18 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: C.text,
     textAlign: 'right',
+  },
+  xmasMeta: {
+    top: 0,
+    left: 0,
+  },
+  xmasDetails: {
+    top: -18,
+    left: 0,
+  },
+  xmasFooter: {
+    bottom: 0,
+    left: 0,
   },
   footer: {
     fontSize: 11,
