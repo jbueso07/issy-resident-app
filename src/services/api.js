@@ -341,9 +341,11 @@ export const getQRSharingMode = async (locationId) => {
       mode: data.data?.mode || 'any',
       requireVisitorId: data.data?.require_visitor_id === true,
       exitPassEnabled: data.data?.exit_pass_enabled === true,
+      // works_enabled: "Obras" de la residencial (falso si no viene)
+      worksEnabled: data.data?.works_enabled === true,
     };
   } catch (error) {
-    return { success: false, mode: 'any', requireVisitorId: false, exitPassEnabled: false };
+    return { success: false, mode: 'any', requireVisitorId: false, exitPassEnabled: false, worksEnabled: false };
   }
 };
 
@@ -416,6 +418,135 @@ export const cancelExitPass = async (id) => {
   } catch (error) {
     console.error('Error cancelling exit pass:', error);
     return exitPassError(error);
+  }
+};
+
+
+// ==========================================
+// OBRAS (trabajadores por casa). Estados de la obra: pending | active | suspended | finished | rejected
+// Errores: { success:false, error (mensaje del backend tal cual), reason, fieldErrors:[{field,message}] }
+// ==========================================
+
+const worksError = (error) => {
+  const errors = error?.data?.errors;
+  return {
+    success: false,
+    error: error.message,
+    reason: (errors && !Array.isArray(errors) && errors.reason) || null,
+    fieldErrors: Array.isArray(errors) ? errors : [],
+    status: error.status || null,
+    sessionExpired: error.sessionExpired,
+  };
+};
+
+export const getWorks = async (locationId) => {
+  try {
+    const data = await authFetch(`/works?location_id=${encodeURIComponent(locationId)}`);
+    return { success: true, data: Array.isArray(data.data) ? data.data : [] };
+  } catch (error) {
+    console.error('Error fetching works:', error);
+    return { ...worksError(error), data: [] };
+  }
+};
+
+// Obra con trabajadores (fotos firmadas 1 h), paused, can_manage, is_admin
+export const getWork = async (id) => {
+  try {
+    const data = await authFetch(`/works/${encodeURIComponent(id)}`);
+    return { success: true, data: data.data };
+  } catch (error) {
+    console.error('Error fetching work:', error);
+    return worksError(error);
+  }
+};
+
+// { location_id, title, contractor_name?, contractor_phone?, start_date, end_date, work_days, time_start, time_end }
+export const createWork = async (payload) => {
+  try {
+    const data = await authFetch('/works', { method: 'POST', body: JSON.stringify(payload), timeoutMs: 30000 });
+    return { success: true, data: data.data, message: data.message };
+  } catch (error) {
+    console.error('Error creating work:', error);
+    return worksError(error);
+  }
+};
+
+export const updateWork = async (id, payload) => {
+  try {
+    const data = await authFetch(`/works/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+      timeoutMs: 30000,
+    });
+    return { success: true, data: data.data, message: data.message };
+  } catch (error) {
+    console.error('Error updating work:', error);
+    return worksError(error);
+  }
+};
+
+export const finishWork = async (id) => {
+  try {
+    const data = await authFetch(`/works/${encodeURIComponent(id)}/finish`, { method: 'POST', body: JSON.stringify({}) });
+    return { success: true, data: data.data, message: data.message };
+  } catch (error) {
+    console.error('Error finishing work:', error);
+    return worksError(error);
+  }
+};
+
+// Foto del trabajador (data URI base64 JPG/PNG, máx. 4 MB) → { path } en el bucket privado 'works'
+export const uploadWorkPhoto = async (locationId, photo) => {
+  try {
+    const data = await authFetch('/works/photos', {
+      method: 'POST',
+      body: JSON.stringify({ location_id: locationId, photo }),
+      timeoutMs: 60000,
+    });
+    return { success: true, path: data.data?.path };
+  } catch (error) {
+    console.error('Error uploading work photo:', error);
+    return worksError(error);
+  }
+};
+
+// { full_name, id_number, phone, trade?, is_foreman?, photo_path }
+export const addWorkWorker = async (workId, payload) => {
+  try {
+    const data = await authFetch(`/works/${encodeURIComponent(workId)}/workers`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+      timeoutMs: 30000,
+    });
+    return { success: true, data: data.data, message: data.message };
+  } catch (error) {
+    console.error('Error adding work worker:', error);
+    return worksError(error);
+  }
+};
+
+export const removeWorkWorker = async (workId, workerId) => {
+  try {
+    const data = await authFetch(`/works/${encodeURIComponent(workId)}/workers/${encodeURIComponent(workerId)}`, {
+      method: 'DELETE',
+      body: JSON.stringify({}),
+    });
+    return { success: true, data: data.data, message: data.message };
+  } catch (error) {
+    console.error('Error removing work worker:', error);
+    return worksError(error);
+  }
+};
+
+// Entradas y salidas del día (hoy en Honduras si no se pasa date)
+export const getWorkAttendance = async (workId, date) => {
+  try {
+    const q = date ? `?date=${encodeURIComponent(date)}` : '';
+    const data = await authFetch(`/works/${encodeURIComponent(workId)}/attendance${q}`);
+    return { success: true, data: data.data };
+  } catch (error) {
+    console.error('Error fetching work attendance:', error);
+    return worksError(error);
   }
 };
 

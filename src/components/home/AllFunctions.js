@@ -7,7 +7,10 @@ import { View, Text, TextInput, StyleSheet, PanResponder } from 'react-native';
 import Svg, { Rect } from 'react-native-svg';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useFocusEffect } from 'expo-router';
 import { useTranslation } from '../../hooks/useTranslation';
+import { useWorksEnabled } from '../../hooks/useWorksEnabled';
+import { useUserLocation } from '../../context/UserLocationContext';
 import FunctionGrid, { GRID_SIZES } from './FunctionGrid';
 import PressableScale from './PressableScale';
 import { useHomeFont } from '../../theme/homeFont';
@@ -92,6 +95,12 @@ export default function AllFunctions({ featureFlags = {}, size: sizeProp, onSize
   const font = useHomeFont();
   const [query, setQuery] = useState('');
   const [ownSize, setOwnSize] = useHomeIconSize();
+  // "Obras" solo si la residencial lo tiene encendido (sharing-mode works_enabled, caché de 30 s).
+  // Al volver al Home se vuelve a consultar si ya pasó ese tiempo.
+  const { selectedLocationId } = useUserLocation() || {};
+  const [focusTick, setFocusTick] = useState(0);
+  useFocusEffect(useCallback(() => { setFocusTick((n) => n + 1); }, []));
+  const worksEnabled = useWorksEnabled(selectedLocationId, focusTick);
 
   // Controlado por el home (size + onSizeChange) o con su propio estado guardado
   const controlled = sizeProp !== undefined;
@@ -117,6 +126,9 @@ export default function AllFunctions({ featureFlags = {}, size: sizeProp, onSize
           { key: 'invitations', label: t('home2.functions.myAccesses', 'Mis accesos'), icon: 'key-outline', color: colors.lime, route: '/(tabs)/visits', params: { tab: 'invitations' } },
           { key: 'events', label: t('home2.functions.events', 'Eventos'), icon: 'calendar-outline', color: colors.amber, route: '/create-event' },
           { key: 'requests', label: t('home2.functions.requests', 'Solicitudes'), icon: 'hand-left-outline', color: colors.orange, route: '/access-requests-history' },
+          ...(worksEnabled
+            ? [{ key: 'works', label: t('home2.functions.works', 'Obras'), icon: 'hammer-outline', color: colors.orange, route: '/works' }]
+            : []),
           { key: 'credentials', label: t('home2.functions.credentials', 'Credenciales'), icon: 'id-card-outline', color: colors.purple, route: '/my-credentials' },
           { key: 'emergency-contacts', label: t('home2.functions.emergencyContacts', 'Contactos de emergencia'), icon: 'call-outline', color: colors.danger, route: '/emergency-contacts' },
           { key: 'my-location', label: t('home2.functions.myLocation', 'Mi ubicación'), icon: 'location-outline', color: colors.coral, route: '/my-home-location' },
@@ -154,7 +166,7 @@ export default function AllFunctions({ featureFlags = {}, size: sizeProp, onSize
       list.push({ key: 'services', title: t('home2.groups.services', 'Servicios'), color: colors.orange, items: services });
     }
     return list;
-  }, [t, featureFlags]);
+  }, [t, featureFlags, worksEnabled]);
 
   const filteredGroups = useMemo(() => {
     const q = normalize(query);

@@ -66,6 +66,9 @@ const GROUP_TYPES = {
     'member_suspended',
     'member_role_changed',
   ],
+  // Obras: estado de la obra o de un trabajador, alguien sigue dentro después de la hora,
+  // y (administración) obra o trabajador por aprobar
+  work: ['work_status', 'work_overstay', 'work_pending'],
 };
 
 const TYPE_TO_GROUP = Object.entries(GROUP_TYPES).reduce((acc, [group, types]) => {
@@ -100,7 +103,7 @@ export const parseNotificationData = (data) => {
   return typeof data === 'object' ? data : {};
 };
 
-// visit | report | announcement | reservation | payment | emergency | account (tipos desconocidos)
+// visit | report | announcement | reservation | payment | emergency | work | account (tipos desconocidos)
 export const getNotificationGroup = (type) => TYPE_TO_GROUP[type] || 'account';
 
 // Residencial a la que pertenece la notificación (data.location_id del backend, o la fila ya resuelta por la API)
@@ -137,6 +140,13 @@ export const getNotificationRoute = (notification, { isAdmin = false } = {}) => 
     return data.qr_code_id
       ? { pathname: '/exit-pass/[id]', params: { id: String(data.qr_code_id) } }
       : VISITS_ROUTE;
+  }
+
+  // Obras: abre el detalle de la obra (data.work_id). Sin work_id, Mis obras.
+  if (TYPE_TO_GROUP[type] === 'work') {
+    return data.work_id
+      ? { pathname: '/works/[id]', params: { id: String(data.work_id) } }
+      : { pathname: '/works', params: {} };
   }
 
   // Pago verificado/confirmado con recibo nuevo (W9): abre ese recibo. Sin receipt_id, a Pagos como antes.

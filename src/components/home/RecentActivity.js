@@ -57,6 +57,7 @@ const GROUP_COLORS = {
   reservation: neu.amber,
   payment: neu.lilac,
   emergency: neu.coral,
+  work: neu.amber,
   account: neu.textSoft,
 };
 
@@ -68,6 +69,7 @@ const GROUP_ICONS = {
   reservation: 'calendar-outline',
   payment: 'card-outline',
   emergency: 'warning-outline',
+  work: 'hammer-outline',
   account: 'person-outline',
 };
 

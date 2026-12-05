@@ -712,7 +712,8 @@
       "account": "Account",
       "emergency": "Emergency",
       "patrol": "Patrol",
-      "exitPass": "Exit pass"
+      "exitPass": "Exit pass",
+      "work": "Work"
     },
     "time": {
       "now": "Now",
@@ -2435,7 +2436,8 @@
       "reservation": "Booking",
       "payment": "Payment",
       "emergency": "Emergency",
-      "account": "Account"
+      "account": "Account",
+      "work": "Work"
     },
     "hide": "Hide",
     "swipeToHide": "Swipe left to hide",
@@ -2467,7 +2469,8 @@
       "payments": "Payments",
       "paymentMethods": "Payment methods",
       "myUnit": "My unit",
-      "restaurants": "Restaurants"
+      "restaurants": "Restaurants",
+      "works": "Works"
     },
     "groups": {
       "access": "Access & security",
@@ -2757,6 +2760,175 @@
     "list": {
       "empty": "No exit passes yet",
       "create": "Create exit pass"
+    }
+  },
+  "works": {
+    "counts": {
+      "inside": "Inside now",
+      "pending": "Pending",
+      "workers": "Workers"
+    },
+    "detail": {
+      "addForeman": "Add foreman",
+      "addWorker": "Add worker",
+      "attendanceToday": "Today's attendance",
+      "contractor": "Contractor",
+      "dates": "Dates",
+      "days": "Days",
+      "edit": "Edit work",
+      "finish": "Finish work",
+      "finishConfirm": "Yes, finish",
+      "finishFailed": "Could not finish the work",
+      "finishMessage": "Workers will no longer be able to enter. Anyone still inside can leave. This can't be undone.",
+      "finishTitle": "Finish this work?",
+      "foreman": "Foreman",
+      "foremanNotice": "Add the foreman so the administration can approve",
+      "hours": "Hours",
+      "insideNow": "Inside now",
+      "keep": "No",
+      "loadFailed": "Could not load the work",
+      "noAttendance": "Nobody has entered today",
+      "noWorkers": "No workers on the list yet",
+      "pausedNotice": "The work is paused while the house is not up to date. Workers can't enter. Contact the administration.",
+      "pendingNotice": "The administration must approve the work before workers can enter.",
+      "people": "people",
+      "phone": "Phone",
+      "photoOf": "Photo of",
+      "reason": "Reason",
+      "remove": "Remove from list",
+      "removeConfirm": "Yes, remove",
+      "removeFailed": "Could not remove the worker",
+      "removeMessage": "They won't be able to enter the work. If they're inside, they can still leave.",
+      "removeTitle": "Remove this worker?",
+      "stillInside": "Still inside",
+      "title": "Work",
+      "workers": "Workers"
+    },
+    "errors": {
+      "createTitle": "Could not register the work",
+      "days": "Choose at least one day",
+      "endBeforeStart": "The end date must be on or after the start date",
+      "endDate": "Choose the end date",
+      "endPast": "The end date has already passed",
+      "phone": "Invalid phone",
+      "photoFailed": "The photo wasn't uploaded. Remove it and try again.",
+      "photoRequired": "The worker's photo is required",
+      "photoUploading": "Wait for the photo to finish uploading",
+      "saveTitle": "Could not save the work",
+      "startDate": "Choose the start date",
+      "startPast": "The start date can't be before today",
+      "startTooFar": "Only up to 6 months ahead",
+      "time": "Check the times",
+      "timeOrder": "The end time must be after the start time (night shifts not yet supported)",
+      "title": "Describe the work (for example: Kitchen extension)",
+      "tooLong": "Text too long",
+      "tooLongDuration": "A work lasts one year at most; after that, register a new one",
+      "tryAgain": "Please try again.",
+      "workerId": "Enter the ID number",
+      "workerName": "Enter the full name",
+      "workerPhone": "Enter the phone (8 digits)"
+    },
+    "everyDay": "Every day",
+    "form": {
+      "contractor": "Contractor (optional)",
+      "contractorPhone": "Contractor's phone (optional)",
+      "contractorPlaceholder": "Name or company",
+      "days": "Work days",
+      "editTitle": "Edit work",
+      "endDate": "Ends",
+      "hours": "Hours",
+      "hoursHint": "They can enter up to 30 minutes early. The end time must be on the same day.",
+      "intro": "The administration reviews the work. Then add each worker with their photo, starting with the foreman.",
+      "notEditable": "This work can no longer be edited",
+      "reapprovalMessage": "If your community requires approval, the work will wait for the administration to approve it again before workers can enter.",
+      "reapprovalTitle": "Save the changes?",
+      "save": "Save changes",
+      "saveAnyway": "Yes, save",
+      "savedTitle": "Work saved",
+      "startDate": "Starts",
+      "submit": "Register work",
+      "timeEnd": "Until",
+      "timeStart": "From",
+      "title": "Register work",
+      "when": "Dates",
+      "workTitle": "What is the work",
+      "workTitlePlaceholder": "E.g. Kitchen extension"
+    },
+    "list": {
+      "create": "Register work",
+      "empty": "No works registered yet",
+      "intro": "Register the work and each worker with their photo. The guard lets them in only on the days and hours of the work.",
+      "loadFailed": "Could not load the works",
+      "title": "My works"
+    },
+    "photo": {
+      "add": "Worker's photo",
+      "camera": "Camera",
+      "cameraPermission": "We need access to the camera.",
+      "change": "Change photo",
+      "gallery": "Gallery",
+      "galleryPermission": "We need access to your photos.",
+      "hint": "Make sure the face is clearly visible.",
+      "permissionTitle": "Permission needed",
+      "ready": "Photo ready",
+      "remove": "Remove photo",
+      "tooBig": "Try another photo or take it again.",
+      "tooBigTitle": "Photo too large",
+      "uploadFailed": "Could not upload the photo",
+      "uploading": "Uploading photo…"
+    },
+    "status": {
+      "active": "Active",
+      "finished": "Finished",
+      "paused": "Paused",
+      "pending": "Pending",
+      "rejected": "Rejected",
+      "suspended": "Suspended"
+    },
+    "worker": {
+      "addFailed": "Could not add the worker",
+      "addedTitle": "Worker added",
+      "fullName": "Full name",
+      "idNumber": "ID number",
+      "isForeman": "This is the foreman",
+      "isForemanHint": "The person responsible for the work. Only one per work.",
+      "phone": "Phone",
+      "submit": "Add to the list",
+      "title": "Add worker",
+      "trade": "Trade (optional)",
+      "tradePlaceholder": "E.g. Mason, electrician"
+    },
+    "workerStatus": {
+      "approved": "Approved",
+      "pending": "Pending",
+      "rejected": "Rejected"
+    },
+    "daysShort": {
+      "monday": "Mon",
+      "tuesday": "Tue",
+      "wednesday": "Wed",
+      "thursday": "Thu",
+      "friday": "Fri",
+      "saturday": "Sat",
+      "sunday": "Sun"
+    },
+    "daysLetter": {
+      "monday": "M",
+      "tuesday": "T",
+      "wednesday": "W",
+      "thursday": "T",
+      "friday": "F",
+      "saturday": "S",
+      "sunday": "S"
+    },
+    "daysLong": {
+      "monday": "Monday",
+      "tuesday": "Tuesday",
+      "wednesday": "Wednesday",
+      "thursday": "Thursday",
+      "friday": "Friday",
+      "saturday": "Saturday",
+      "sunday": "Sunday"
     }
   }
 }

@@ -809,7 +809,8 @@
       "account": "Cuenta",
       "emergency": "Emergencia",
       "patrol": "Patrulla",
-      "exitPass": "Pase de salida"
+      "exitPass": "Pase de salida",
+      "work": "Obra"
     },
     "time": {
       "now": "Ahora",
@@ -2880,7 +2881,8 @@
       "reservation": "Reserva",
       "payment": "Pago",
       "emergency": "Emergencia",
-      "account": "Cuenta"
+      "account": "Cuenta",
+      "work": "Obra"
     },
     "hide": "Ocultar",
     "swipeToHide": "Desliza a la izquierda para ocultar",
@@ -2912,7 +2914,8 @@
       "payments": "Pagos",
       "paymentMethods": "Métodos de pago",
       "myUnit": "Mi unidad",
-      "restaurants": "Restaurantes"
+      "restaurants": "Restaurantes",
+      "works": "Obras"
     },
     "groups": {
       "access": "Acceso y seguridad",
@@ -3199,6 +3202,175 @@
     "list": {
       "empty": "Aún no hay pases de salida",
       "create": "Crear pase de salida"
+    }
+  },
+  "works": {
+    "detail": {
+      "loadFailed": "No se pudo cargar la obra",
+      "finishFailed": "No se pudo terminar la obra",
+      "finishTitle": "¿Terminar esta obra?",
+      "finishMessage": "Los trabajadores ya no podrán entrar. Quien siga dentro puede salir. Esto no se puede deshacer.",
+      "keep": "No",
+      "finishConfirm": "Sí, terminar",
+      "removeFailed": "No se pudo quitar al trabajador",
+      "removeTitle": "¿Quitar a este trabajador?",
+      "removeMessage": "Ya no podrá entrar a la obra. Si está dentro, igual puede salir.",
+      "removeConfirm": "Sí, quitar",
+      "title": "Obra",
+      "reason": "Motivo",
+      "pausedNotice": "La obra está en pausa mientras la casa no esté al día. Los trabajadores no pueden entrar. Contacta a la administración.",
+      "pendingNotice": "La administración debe aprobar la obra antes de que los trabajadores puedan entrar.",
+      "foremanNotice": "Agrega al encargado para que la administración pueda aprobar",
+      "dates": "Fechas",
+      "days": "Días",
+      "hours": "Horario",
+      "contractor": "Contratista",
+      "phone": "Teléfono",
+      "edit": "Editar obra",
+      "workers": "Trabajadores",
+      "addForeman": "Agregar encargado",
+      "addWorker": "Agregar trabajador",
+      "noWorkers": "Aún no hay trabajadores en la lista",
+      "photoOf": "Foto de",
+      "foreman": "Encargado",
+      "insideNow": "Dentro ahora",
+      "remove": "Quitar de la lista",
+      "attendanceToday": "Asistencia de hoy",
+      "people": "personas",
+      "noAttendance": "Hoy nadie ha entrado",
+      "stillInside": "Sigue dentro",
+      "finish": "Terminar obra"
+    },
+    "everyDay": "Todos los días",
+    "list": {
+      "loadFailed": "No se pudieron cargar las obras",
+      "title": "Mis obras",
+      "intro": "Registra la obra y a cada trabajador con su foto. El guardia los deja entrar solo en los días y el horario de la obra.",
+      "create": "Registrar obra",
+      "empty": "Aún no hay obras registradas"
+    },
+    "counts": {
+      "workers": "Trabajadores",
+      "pending": "Pendientes",
+      "inside": "Dentro ahora"
+    },
+    "photo": {
+      "tooBigTitle": "Foto muy grande",
+      "tooBig": "Prueba con otra foto o tómala de nuevo.",
+      "uploadFailed": "No se pudo subir la foto",
+      "permissionTitle": "Permiso requerido",
+      "cameraPermission": "Necesitamos acceso a la cámara.",
+      "galleryPermission": "Necesitamos acceso a tus fotos.",
+      "add": "Foto del trabajador",
+      "hint": "Que se vea bien la cara.",
+      "gallery": "Galería",
+      "camera": "Cámara",
+      "change": "Cambiar foto",
+      "uploading": "Subiendo foto…",
+      "ready": "Foto lista",
+      "remove": "Quitar foto"
+    },
+    "worker": {
+      "addedTitle": "Trabajador agregado",
+      "addFailed": "No se pudo agregar al trabajador",
+      "title": "Agregar trabajador",
+      "fullName": "Nombre completo",
+      "idNumber": "Número de identidad",
+      "phone": "Teléfono",
+      "trade": "Oficio (opcional)",
+      "tradePlaceholder": "Ej: Albañil, electricista",
+      "isForeman": "Es el encargado",
+      "isForemanHint": "La persona que responde por la obra. Solo uno por obra.",
+      "submit": "Agregar a la lista"
+    },
+    "errors": {
+      "tryAgain": "Intenta de nuevo.",
+      "saveTitle": "No se pudo guardar la obra",
+      "createTitle": "No se pudo registrar la obra",
+      "title": "Describe la obra (por ejemplo: Ampliación de cocina)",
+      "tooLong": "Texto muy largo",
+      "phone": "Teléfono inválido",
+      "startDate": "Elige la fecha de inicio",
+      "endDate": "Elige la fecha de fin",
+      "startPast": "La fecha de inicio no puede ser anterior a hoy",
+      "startTooFar": "Solo hasta 6 meses adelante",
+      "endBeforeStart": "La fecha de fin debe ser igual o posterior al inicio",
+      "tooLongDuration": "Una obra dura como máximo un año; después se registra otra",
+      "endPast": "La fecha de fin ya pasó",
+      "days": "Elige al menos un día",
+      "time": "Revisa las horas",
+      "timeOrder": "La hora de fin debe ser después de la de inicio (turnos de noche todavía no)",
+      "workerName": "Escribe el nombre completo",
+      "workerId": "Escribe el número de identidad",
+      "workerPhone": "Escribe el teléfono (8 dígitos)",
+      "photoRequired": "La foto del trabajador es obligatoria",
+      "photoUploading": "Espera a que termine de subir la foto",
+      "photoFailed": "La foto no se subió. Quítala y vuelve a intentarlo."
+    },
+    "form": {
+      "savedTitle": "Obra guardada",
+      "reapprovalTitle": "¿Guardar los cambios?",
+      "reapprovalMessage": "Si la residencial pide aprobación, la obra volverá a esperar la aprobación de la administración antes de que los trabajadores puedan entrar.",
+      "saveAnyway": "Sí, guardar",
+      "editTitle": "Editar obra",
+      "title": "Registrar obra",
+      "notEditable": "Esta obra ya no se puede editar",
+      "intro": "La administración revisa la obra. Después agrega a cada trabajador con su foto, empezando por el encargado.",
+      "workTitle": "Qué obra es",
+      "workTitlePlaceholder": "Ej: Ampliación de cocina",
+      "contractor": "Contratista (opcional)",
+      "contractorPlaceholder": "Nombre o empresa",
+      "contractorPhone": "Teléfono del contratista (opcional)",
+      "when": "Fechas",
+      "startDate": "Empieza",
+      "endDate": "Termina",
+      "days": "Días de trabajo",
+      "hours": "Horario",
+      "timeStart": "Desde",
+      "timeEnd": "Hasta",
+      "hoursHint": "Pueden entrar desde 30 minutos antes. La hora de fin debe ser el mismo día.",
+      "save": "Guardar cambios",
+      "submit": "Registrar obra"
+    },
+    "status": {
+      "pending": "Pendiente",
+      "active": "Activa",
+      "paused": "Pausada",
+      "suspended": "Suspendida",
+      "finished": "Terminada",
+      "rejected": "Rechazada"
+    },
+    "workerStatus": {
+      "pending": "Pendiente",
+      "approved": "Aprobado",
+      "rejected": "Rechazado"
+    },
+    "daysShort": {
+      "monday": "Lun",
+      "tuesday": "Mar",
+      "wednesday": "Mié",
+      "thursday": "Jue",
+      "friday": "Vie",
+      "saturday": "Sáb",
+      "sunday": "Dom"
+    },
+    "daysLetter": {
+      "monday": "L",
+      "tuesday": "M",
+      "wednesday": "X",
+      "thursday": "J",
+      "friday": "V",
+      "saturday": "S",
+      "sunday": "D"
+    },
+    "daysLong": {
+      "monday": "Lunes",
+      "tuesday": "Martes",
+      "wednesday": "Miércoles",
+      "thursday": "Jueves",
+      "friday": "Viernes",
+      "saturday": "Sábado",
+      "sunday": "Domingo"
     }
   }
 }
