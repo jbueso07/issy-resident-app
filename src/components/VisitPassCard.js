@@ -71,6 +71,7 @@ const TYPE_ICONS = {
   temporary: 'calendar-outline',
   frequent: 'infinite-outline',
   event: 'people-outline',
+  exit_pass: 'cube-outline',
 };
 
 const LOCALES = { es: 'es-HN', en: 'en-US', fr: 'fr-FR', pt: 'pt-BR' };
@@ -177,6 +178,13 @@ export default function VisitPassCard({
     addRow('time', 'time-outline', t('visits.pass.hours', 'Horario'), schedule?.hours);
     addRow('days', 'today-outline', t('visits.pass.days', 'Días'), schedule?.days);
     addRow('house', 'home-outline', t('visits.house'), houseNumber);
+  } else if (type === 'exit_pass') {
+    // Pase de salida: quién lleva los artículos va arriba (visitor_name); aquí ventana, ID, placa y casa
+    addRow('window', 'time-outline', t('exitPass.card.window', 'Salida'), entryWindow);
+    addRow('id', 'card-outline', t('exitPass.card.carrierId', 'Identidad'), qr.carrier_id_number);
+    addRow('plate', 'car-outline', t('exitPass.card.plate', 'Placa'), qr.vehicle_plate);
+    addRow('house', 'home-outline', t('visits.house'), houseNumber);
+    addRow('valid', 'checkmark-circle-outline', t('visits.pass.validFor'), t('exitPass.card.oneExit', 'Una salida'));
   } else {
     // Evento: ventana real de ingreso
     addRow('entry', 'time-outline', t('visits.events.entryLabel', 'Ingreso'), entryWindow);
@@ -287,6 +295,19 @@ export default function VisitPassCard({
           ))}
         </Surface>
         </View>
+      )}
+
+      {/* 5b. Artículos (solo pase de salida) */}
+      {type === 'exit_pass' && Array.isArray(qr.items) && qr.items.length > 0 && (
+        <Surface kind="raised" radius={24} style={[styles.details, styles.itemsBox]}>
+          <Txt style={[styles.itemsTitle, font(600)]}>{t('exitPass.card.items', 'Artículos')}</Txt>
+          {qr.items.map((item, index) => (
+            <View key={item.id || index} style={[styles.itemRow, index > 0 && styles.detailSeparator]}>
+              <Txt style={[styles.itemName, font(500)]} numberOfLines={2}>{item.description}</Txt>
+              <Txt style={[styles.itemQty, font(600)]}>×{item.quantity}</Txt>
+            </View>
+          ))}
+        </Surface>
       )}
 
       {/* 6. Pie */}
@@ -414,6 +435,33 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: C.text,
     textAlign: 'right',
+  },
+  itemsBox: {
+    marginTop: 12,
+  },
+  itemsTitle: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: C.soft,
+    paddingTop: 8,
+    paddingBottom: 2,
+  },
+  itemRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingVertical: 8,
+  },
+  itemName: {
+    flex: 1,
+    fontSize: 13,
+    fontWeight: '500',
+    color: C.text,
+  },
+  itemQty: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: C.accent,
   },
   xmasMeta: {
     top: 0,

@@ -382,7 +382,8 @@
         "frequent": "Frecuentes",
         "temporary": "Temporales",
         "event": "Eventos",
-        "history": "Historial"
+        "history": "Historial",
+        "exits": "Salidas"
       },
       "status": {
         "enteredToday": "Entró hoy a las {{time}}",
@@ -807,7 +808,8 @@
       "general": "General",
       "account": "Cuenta",
       "emergency": "Emergencia",
-      "patrol": "Patrulla"
+      "patrol": "Patrulla",
+      "exitPass": "Pase de salida"
     },
     "time": {
       "now": "Ahora",
@@ -2945,13 +2947,15 @@
         "single": "Una vez",
         "frequent": "Frecuente",
         "temporary": "Temporal",
-        "event": "Evento"
+        "event": "Evento",
+        "exitPass": "Pase de salida"
       },
       "typesDesc": {
         "single": "Para una visita de un solo día",
         "frequent": "Para quien viene seguido, en días fijos",
         "temporary": "Válido entre dos fechas",
-        "event": "Un QR para varios invitados"
+        "event": "Un QR para varios invitados",
+        "exitPass": "Para sacar artículos de tu casa"
       }
     },
     "segments": {
@@ -3106,6 +3110,95 @@
       "generic": "No se pudo generar el reporte. Intenta de nuevo.",
       "session": "Tu sesión terminó. Vuelve a iniciar sesión.",
       "sharing": "Este teléfono no permite compartir archivos."
+    }
+  },
+  "exitPass": {
+    "status": {
+      "pending": "Pendiente",
+      "used": "Usado",
+      "expired": "Vencido",
+      "cancelled": "Cancelado"
+    },
+    "card": {
+      "window": "Salida",
+      "carrierId": "Identidad",
+      "plate": "Placa",
+      "oneExit": "Una salida",
+      "items": "Artículos"
+    },
+    "create": {
+      "title": "Pase de salida",
+      "intro": "El guardia revisa los artículos y el código antes de dejar salir. El pase sirve una sola vez.",
+      "items": "Artículos",
+      "itemPlaceholder": "Ej: Lavadora",
+      "itemDescription": "Artículo",
+      "quantity": "Cantidad",
+      "removeItem": "Quitar artículo",
+      "addItem": "Agregar artículo",
+      "carrier": "Quién los lleva",
+      "carrierName": "Nombre",
+      "carrierPlaceholder": "Ej: Mudanzas López",
+      "carrierId": "Identidad (opcional)",
+      "plate": "Placa (opcional)",
+      "when": "Cuándo sale",
+      "date": "Fecha",
+      "from": "Desde",
+      "until": "Hasta",
+      "endsNextDay": "Termina al día siguiente",
+      "submit": "Crear pase"
+    },
+    "photos": {
+      "add": "Agregar foto",
+      "gallery": "Galería",
+      "camera": "Cámara",
+      "short": "Foto",
+      "remove": "Quitar foto",
+      "permissionTitle": "Permiso requerido",
+      "cameraPermission": "Necesitamos acceso a la cámara.",
+      "galleryPermission": "Necesitamos acceso a tus fotos.",
+      "tooBigTitle": "Foto muy grande",
+      "tooBig": "Prueba con otra foto o tómala de nuevo.",
+      "uploadFailed": "No se pudo subir la foto"
+    },
+    "errors": {
+      "carrierRequired": "Indica quién lleva los artículos",
+      "tooLong": "Texto muy largo",
+      "window": "Revisa la fecha y las horas",
+      "windowTooLong": "La ventana es de máximo 24 horas",
+      "windowPast": "La hora de fin ya pasó",
+      "windowTooFar": "Solo hasta 30 días adelante",
+      "itemsRequired": "Agrega al menos un artículo",
+      "tooManyItems": "Máximo 20 artículos",
+      "itemDescription": "Describe el artículo",
+      "quantity": "Cantidad entre 1 y 999",
+      "photoUploading": "Espera a que terminen de subir las fotos",
+      "createTitle": "No se pudo crear el pase",
+      "createFailed": "Intenta de nuevo."
+    },
+    "detail": {
+      "createdTitle": "¡Pase creado!",
+      "createdHint": "Comparte este pase con quien lleva los artículos. El guardia lo escanea al salir.",
+      "share": "Compartir pase",
+      "loadFailed": "No se pudo cargar el pase",
+      "carrier": "Lo lleva",
+      "createdBy": "Lo creó",
+      "verifiedTitle": "Salida verificada",
+      "verifiedAt": "Cuándo",
+      "verifiedBy": "Guardia",
+      "notes": "Nota",
+      "exitPhoto": "Foto de salida",
+      "cancelledTitle": "Pase cancelado",
+      "cancelledBy": "Por",
+      "cancel": "Cancelar pase",
+      "cancelTitle": "¿Cancelar este pase?",
+      "cancelMessage": "El guardia ya no podrá usarlo. Esto no se puede deshacer.",
+      "keep": "No, mantener",
+      "cancelConfirm": "Sí, cancelar",
+      "cancelFailed": "No se pudo cancelar"
+    },
+    "list": {
+      "empty": "Aún no hay pases de salida",
+      "create": "Crear pase de salida"
     }
   }
 }

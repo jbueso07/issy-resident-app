@@ -73,6 +73,7 @@ export default function NotificationsScreen() {
       event_guest_checkout: { icon: 'exit-outline', color: COLORS.orange, label: t('notifications.types.exit') },
       visitor_entry: { icon: 'enter-outline', color: COLORS.teal, label: t('notifications.types.entry') },
       visitor_exit: { icon: 'exit-outline', color: COLORS.orange, label: t('notifications.types.exit') },
+      exit_pass_verified: { icon: 'cube-outline', color: COLORS.teal, label: t('notifications.types.exitPass', 'Pase de salida') },
       announcement: { icon: 'megaphone-outline', color: COLORS.cyan, label: t('notifications.types.announcement') },
       reservation: { icon: 'calendar-outline', color: COLORS.purple, label: t('notifications.types.reservation') },
       reservation_status: { icon: 'calendar-outline', color: COLORS.purple, label: t('notifications.types.reservation') },

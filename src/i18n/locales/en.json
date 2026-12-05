@@ -368,7 +368,8 @@
         "frequent": "Frequent",
         "temporary": "Temporary",
         "event": "Events",
-        "history": "History"
+        "history": "History",
+        "exits": "Exits"
       },
       "status": {
         "enteredToday": "Arrived today at {{time}}",
@@ -710,7 +711,8 @@
       "general": "General",
       "account": "Account",
       "emergency": "Emergency",
-      "patrol": "Patrol"
+      "patrol": "Patrol",
+      "exitPass": "Exit pass"
     },
     "time": {
       "now": "Now",
@@ -2500,13 +2502,15 @@
         "single": "One time",
         "frequent": "Frequent",
         "temporary": "Temporary",
-        "event": "Event"
+        "event": "Event",
+        "exitPass": "Exit pass"
       },
       "typesDesc": {
         "single": "For a single-day visit",
         "frequent": "For someone who comes often, on set days",
         "temporary": "Valid between two dates",
-        "event": "One QR for several guests"
+        "event": "One QR for several guests",
+        "exitPass": "To take items out of your home"
       }
     },
     "segments": {
@@ -2664,6 +2668,95 @@
       "generic": "The report couldn't be generated. Try again.",
       "session": "Your session ended. Sign in again.",
       "sharing": "This phone can't share files."
+    }
+  },
+  "exitPass": {
+    "status": {
+      "pending": "Pending",
+      "used": "Used",
+      "expired": "Expired",
+      "cancelled": "Cancelled"
+    },
+    "card": {
+      "window": "Exit",
+      "carrierId": "ID",
+      "plate": "Plate",
+      "oneExit": "One exit",
+      "items": "Items"
+    },
+    "create": {
+      "title": "Exit pass",
+      "intro": "The guard checks the items and the code before letting them out. The pass works only once.",
+      "items": "Items",
+      "itemPlaceholder": "E.g. Washing machine",
+      "itemDescription": "Item",
+      "quantity": "Quantity",
+      "removeItem": "Remove item",
+      "addItem": "Add item",
+      "carrier": "Who is taking them",
+      "carrierName": "Name",
+      "carrierPlaceholder": "E.g. López Movers",
+      "carrierId": "ID (optional)",
+      "plate": "Plate (optional)",
+      "when": "When",
+      "date": "Date",
+      "from": "From",
+      "until": "Until",
+      "endsNextDay": "Ends the next day",
+      "submit": "Create pass"
+    },
+    "photos": {
+      "add": "Add photo",
+      "gallery": "Gallery",
+      "camera": "Camera",
+      "short": "Photo",
+      "remove": "Remove photo",
+      "permissionTitle": "Permission needed",
+      "cameraPermission": "We need access to the camera.",
+      "galleryPermission": "We need access to your photos.",
+      "tooBigTitle": "Photo too large",
+      "tooBig": "Try another photo or take it again.",
+      "uploadFailed": "Could not upload the photo"
+    },
+    "errors": {
+      "carrierRequired": "Say who is taking the items",
+      "tooLong": "Text too long",
+      "window": "Check the date and times",
+      "windowTooLong": "The window can be 24 hours at most",
+      "windowPast": "The end time has already passed",
+      "windowTooFar": "Only up to 30 days ahead",
+      "itemsRequired": "Add at least one item",
+      "tooManyItems": "20 items at most",
+      "itemDescription": "Describe the item",
+      "quantity": "Quantity from 1 to 999",
+      "photoUploading": "Wait for the photos to finish uploading",
+      "createTitle": "Could not create the pass",
+      "createFailed": "Please try again."
+    },
+    "detail": {
+      "createdTitle": "Pass created!",
+      "createdHint": "Share this pass with whoever is taking the items. The guard scans it on the way out.",
+      "share": "Share pass",
+      "loadFailed": "Could not load the pass",
+      "carrier": "Taken by",
+      "createdBy": "Created by",
+      "verifiedTitle": "Exit verified",
+      "verifiedAt": "When",
+      "verifiedBy": "Guard",
+      "notes": "Note",
+      "exitPhoto": "Exit photo",
+      "cancelledTitle": "Pass cancelled",
+      "cancelledBy": "By",
+      "cancel": "Cancel pass",
+      "cancelTitle": "Cancel this pass?",
+      "cancelMessage": "The guard will no longer be able to use it. This can't be undone.",
+      "keep": "No, keep it",
+      "cancelConfirm": "Yes, cancel",
+      "cancelFailed": "Could not cancel"
+    },
+    "list": {
+      "empty": "No exit passes yet",
+      "create": "Create exit pass"
     }
   }
 }

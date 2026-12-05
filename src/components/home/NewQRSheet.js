@@ -1,7 +1,8 @@
 // src/components/home/NewQRSheet.js
 // ISSY - Hoja "Nuevo QR" que sale del botón + de la barra.
 // Una vez / Frecuente / Temporal abren Visitas con el modal de crear y el tipo preseleccionado;
-// Evento abre /create-event. Se cierra con el fondo, al elegir o con el botón atrás de Android.
+// Evento abre /create-event; Pase de salida abre /create-exit-pass (solo si la residencial lo permite).
+// Se cierra con el fondo, al elegir o con el botón atrás de Android.
 
 import { useEffect, useRef, useState } from 'react';
 import { View, Text, StyleSheet, Modal, Animated, Pressable, Dimensions, Easing } from 'react-native';
@@ -12,6 +13,8 @@ import { useTranslation } from '../../hooks/useTranslation';
 import PressableScale from './PressableScale';
 import { colors, radius, spacing, scale, MAX_FONT_SCALE, neu, neuSurface, fs } from '../../theme/tokens';
 import { useHomeFont } from '../../theme/homeFont';
+import { useUserLocation } from '../../context/UserLocationContext';
+import { useExitPassEnabled } from '../../hooks/useExitPassEnabled';
 
 const { height: SCREEN_HEIGHT } = Dimensions.get('window');
 
@@ -24,6 +27,9 @@ export default function NewQRSheet({ visible, onClose, locationName }) {
   // Se mantiene montado mientras corre la animación de salida
   const [mounted, setMounted] = useState(visible);
   const pendingRouteRef = useRef(null);
+  const { selectedLocationId } = useUserLocation();
+  // Se vuelve a consultar al abrir la hoja (con caché corta), por si el admin lo encendió hace poco
+  const exitPassEnabled = useExitPassEnabled(selectedLocationId, visible);
 
   useEffect(() => {
     if (visible) {
@@ -79,6 +85,18 @@ export default function NewQRSheet({ visible, onClose, locationName }) {
       description: t('home2.newQR.typesDesc.event', 'Un QR para varios invitados'),
       route: '/create-event',
     },
+    ...(exitPassEnabled
+      ? [
+          {
+            key: 'exit_pass',
+            icon: 'cube-outline',
+            color: colors.teal,
+            label: t('home2.newQR.types.exitPass', 'Pase de salida'),
+            description: t('home2.newQR.typesDesc.exitPass', 'Para sacar artículos de tu casa'),
+            route: '/create-exit-pass',
+          },
+        ]
+      : []),
   ];
 
   const handleSelect = (option) => {

@@ -335,9 +335,87 @@ export const getQRSharingMode = async (locationId) => {
     const url = locationId ? `/qr/sharing-mode?location_id=${locationId}` : '/qr/sharing-mode';
     const data = await authFetch(url);
     // require_visitor_id: solo cuenta si el backend lo manda en true (falso si no viene)
-    return { success: true, mode: data.data?.mode || 'any', requireVisitorId: data.data?.require_visitor_id === true };
+    // exit_pass_enabled: "Permitir pases de salida" de la residencial (falso si no viene)
+    return {
+      success: true,
+      mode: data.data?.mode || 'any',
+      requireVisitorId: data.data?.require_visitor_id === true,
+      exitPassEnabled: data.data?.exit_pass_enabled === true,
+    };
   } catch (error) {
-    return { success: false, mode: 'any', requireVisitorId: false };
+    return { success: false, mode: 'any', requireVisitorId: false, exitPassEnabled: false };
+  }
+};
+
+// ==========================================
+// PASE DE SALIDA (qr_type 'exit_pass', código SAL-)
+// Estados: pending | used | expired | cancelled. Errores: { success:false, error, reason }
+// ==========================================
+
+const exitPassError = (error) => ({
+  success: false,
+  error: error.message,
+  reason: error.data?.errors?.reason || null,
+  status: error.status || null,
+  sessionExpired: error.sessionExpired,
+});
+
+// Una foto (data URI base64 JPG/PNG, máx. 4 MB) → { path } en el bucket privado
+export const uploadExitPassPhoto = async (locationId, photo) => {
+  try {
+    const data = await authFetch('/exit-passes/photos', {
+      method: 'POST',
+      body: JSON.stringify({ location_id: locationId, photo }),
+      timeoutMs: 60000,
+    });
+    return { success: true, path: data.data?.path };
+  } catch (error) {
+    console.error('Error uploading exit pass photo:', error);
+    return exitPassError(error);
+  }
+};
+
+// { location_id, carrier_name, carrier_id_number?, vehicle_plate?, valid_from, valid_until,
+//   items: [{ description, quantity, photo_paths? }] }
+export const createExitPass = async (payload) => {
+  try {
+    const data = await authFetch('/exit-passes', { method: 'POST', body: JSON.stringify(payload), timeoutMs: 30000 });
+    return { success: true, data: data.data };
+  } catch (error) {
+    console.error('Error creating exit pass:', error);
+    return exitPassError(error);
+  }
+};
+
+// Pases de la casa (sin fotos)
+export const getExitPasses = async (locationId) => {
+  try {
+    const data = await authFetch(`/exit-passes?location_id=${encodeURIComponent(locationId)}&limit=100`);
+    return { success: true, data: Array.isArray(data.data) ? data.data : [] };
+  } catch (error) {
+    console.error('Error fetching exit passes:', error);
+    return { ...exitPassError(error), data: [] };
+  }
+};
+
+// Detalle con fotos firmadas (1 h)
+export const getExitPass = async (id) => {
+  try {
+    const data = await authFetch(`/exit-passes/${encodeURIComponent(id)}`);
+    return { success: true, data: data.data };
+  } catch (error) {
+    console.error('Error fetching exit pass:', error);
+    return exitPassError(error);
+  }
+};
+
+export const cancelExitPass = async (id) => {
+  try {
+    const data = await authFetch(`/exit-passes/${encodeURIComponent(id)}/cancel`, { method: 'POST' });
+    return { success: true, data: data.data };
+  } catch (error) {
+    console.error('Error cancelling exit pass:', error);
+    return exitPassError(error);
   }
 };
 

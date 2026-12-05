@@ -14,6 +14,7 @@ const GROUP_TYPES = {
     'event_guest_checkin',
     'event_guest_checkout',
     'access_request_resolved',
+    'exit_pass_verified',
   ],
   report: ['incident', 'incident_comment', 'incident_status', 'incident_update', 'patrol_completed'],
   announcement: ['announcement', 'service_announcement'],
@@ -130,6 +131,13 @@ export const getNotificationRoute = (notification, { isAdmin = false } = {}) => 
   }
 
   if (type === 'qr_shared') return SHARED_QR_ROUTE;
+
+  // El guardia verificó la salida de un pase de mi casa: abre el detalle del pase (id = qr_code_id)
+  if (type === 'exit_pass_verified') {
+    return data.qr_code_id
+      ? { pathname: '/exit-pass/[id]', params: { id: String(data.qr_code_id) } }
+      : VISITS_ROUTE;
+  }
 
   // Pago verificado/confirmado con recibo nuevo (W9): abre ese recibo. Sin receipt_id, a Pagos como antes.
   if ((type === 'payment_verified' || type === 'payment_confirmed') && data.receipt_id) {

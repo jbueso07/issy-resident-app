@@ -58,6 +58,8 @@ import {
   normalizeVisitorName,
 } from '../../src/utils/visitorSuggestions';
 import VisitorSuggestions from '../../src/components/VisitorSuggestions';
+import ExitPassList from '../../src/components/ExitPassList';
+import { useExitPassEnabled } from '../../src/hooks/useExitPassEnabled';
 
 // Logo ISSY
 const IssyLogoNegro = require('../../assets/isologotipo-negro.png');
@@ -268,6 +270,11 @@ export default function Visits() {
   // Mejora 2: secciones colapsables de codigos por tipo. "single" (Una vez) abierta por defecto.
   // Lista K1: filtro en pastillas (activos, frecuentes, temporales, eventos, historial)
   const [qrFilter, setQrFilter] = useState('active');
+  // Pase de salida: la pastilla "Salidas" solo sale si la residencial lo permite
+  const exitPassEnabled = useExitPassEnabled(selectedLocationId);
+  useEffect(() => {
+    if (!exitPassEnabled && qrFilter === 'exits') setQrFilter('active');
+  }, [exitPassEnabled, qrFilter]);
 
   // Mejora 1: acceso directo desde el boton "Nuevo QR" del home.
   // Lee params de navegacion para abrir el tab Visitantes + el modal de crear.
@@ -1263,7 +1270,11 @@ const renderQRCard = (qr) => {
 // Tres números + pastillas + tarjetas del filtro elegido
 const renderMyQRList = () => {
   const summary = getMyQRSummary(qrCodes);
-  const visible = filterMyQRs(qrCodes, qrFilter);
+  const visible = qrFilter === 'exits' ? [] : filterMyQRs(qrCodes, qrFilter);
+  // "Salidas" va antes de Historial
+  const filters = exitPassEnabled
+    ? [...MY_QR_FILTERS.filter((f) => f !== 'history'), 'exits', 'history']
+    : MY_QR_FILTERS;
   const stats = [
     { key: 'active', value: summary.active, label: t('visits.list.statActive', 'QR activos'), color: tk.lime },
     { key: 'today', value: summary.expectedToday, label: t('visits.list.statExpectedToday', 'Esperados hoy'), color: tk.cyan },
@@ -1286,7 +1297,7 @@ const renderMyQRList = () => {
         contentContainerStyle={styles.k1Pills}
         accessibilityRole="tablist"
       >
-        {MY_QR_FILTERS.map((filter) => {
+        {filters.map((filter) => {
           const selected = filter === qrFilter;
           return (
             <PressableScale
@@ -1306,7 +1317,9 @@ const renderMyQRList = () => {
         })}
       </ScrollView>
 
-      {visible.length === 0 ? (
+      {qrFilter === 'exits' ? (
+        <ExitPassList locationId={selectedLocationId} refreshKey={accessesRefreshKey} t={t} language={language} />
+      ) : visible.length === 0 ? (
         <Text style={[styles.k1Empty, font(400)]} maxFontSizeMultiplier={1.2}>
           {t('visits.list.emptyFilter', 'No hay códigos aquí')}
         </Text>
